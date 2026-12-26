@@ -49,7 +49,7 @@ const bw = new Badwords();
 
 ### Import & Inisialisasi (ESM)
 ```js
-import Badwords from 'badwords';
+import Badwords, { isToxic, findToxicWords, normalizeWord } from 'badwords';
 const bw = new Badwords();
 ```
 
@@ -63,23 +63,45 @@ findToxicWords('dasar a n j i n g'); // ['a n j i n g']
 normalizeWord('B@c000t!');          // 'bacot'
 ```
 
-### Kustomisasi Dictionary & Whitelist
+### Kustomisasi Constructor & Opsi Per-Panggilan
 ```js
-const bw = new Badwords({
+// Mengganti kamus & whitelist bawaan (bentuk array)
+const custom = new Badwords({
   dictionary: ['anjing', 'bangsat', 'tolol'],
   whitelist: ['anjing laut', 'konyol'],
 });
 
-// Atau perluas kamus bawaan tanpa menggantinya:
+// Mengganti kamus bawaan (bentuk objek bertingkat)
+const tiered = new Badwords({
+  dictionary: {
+    id: ['anjing', 'tolol'],
+    en: ['fuck'],
+    stems: ['anjing'],
+  },
+  whitelist: ['anjing laut'],
+});
+
+// Memperluas kamus & whitelist bawaan tanpa menggantinya
 const extended = new Badwords({
   extraWords: ['rahasia'],
   extraWhitelist: ['anjing hitam'],
 });
 
-// Opsi per-panggilan juga didukung:
+// Opsi per-panggilan
+const bw = new Badwords();
 bw.flag('kata rahasia ini', { extraWords: ['rahasia'] }); // true
 bw.flag('anjing hitam lucu', { whitelist: ['anjing hitam'] }); // false
 ```
+
+#### Daftar Opsi Constructor
+
+| Opsi | Tipe | Keterangan |
+| --- | --- | --- |
+| `dictionary` | `string[] \| { id?: string[], en?: string[], stems?: string[] }` | Mengganti kamus bawaan dari `words.json`. Array diperlakukan sebagai daftar Tier 1 Indonesia. |
+| `extraWords` | `string[]` | Menambahkan kata ke Tier 1 Indonesia tanpa menghapus kamus aktif. |
+| `whitelist` | `string[]` | Mengganti whitelist bawaan dari `whitelist.json` (mendukung kata tunggal & frasa). |
+| `extraWhitelist` | `string[]` | Menambahkan kata/frasa ke whitelist aktif tanpa menghapus whitelist bawaan. |
+| `uncollapsedPatterns` | `RegExp[]` | Mengatur pola regex yang dicek sebelum kompresi huruf berulang (bawaan: pola `mmk`). |
 
 ---
 
@@ -162,11 +184,21 @@ Mendukung kata tunggal dan frasa multi-kata:
 
 ---
 
+## 🔄 Migrasi dari v2 ke v3
+
+- **Engine baru tanpa fuzzy matching**: opsi `simThreshold` dan `consonantThreshold` dari v2 tidak lagi digunakan (tetap diabaikan secara aman bila masih diteruskan ke `new Badwords(...)`).
+- **Struktur `words.json`**: berubah dari array datar menjadi objek bertingkat `{ id, en, stems }`. Opsi `new Badwords({ dictionary: [...] })` dalam bentuk array tetap didukung penuh.
+- **API tetap kompatibel**: `flag()`, `badwords()`, `censor()`, dan `analyze()` mempertahankan perilaku dan format output yang kompatibel, ditambah alias/helper `isToxic()`, `findToxicWords()`, dan `normalizeWord()`.
+
+---
+
 ## 🧪 Pengujian
 
 ```bash
 npm test
 ```
+
+> Catatan: runtime library mendukung Node.js ≥14, sedangkan perintah `npm test` menggunakan test runner bawaan `node --test` (memerlukan Node.js ≥18).
 
 ---
 
