@@ -1,8 +1,11 @@
 {
   "name": "badwords",
-  "version": "2.0.0",
-  "description": "Detect profanity/swear words in Indonesian text with adaptive fuzzy matching",
+  "version": "3.0.0",
+  "description": "Detect profanity/swear words in Indonesian and English text with tiered normalization and anti-evasion",
   "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
   "license": "MIT",
   "author": "Kavionn",
   "keywords": [
